@@ -47,19 +47,29 @@ class PublishingAgent:
         youtube = build("youtube", "v3", credentials=creds)
 
         title = episode.get("youtube_title", f"{episode.get('title')} #Shorts")
-        description = (
-            f"{episode.get('title')}! 🤯🔍\n\n"
-            f"The Story Behind It:\n"
-            + "\n\n".join([f"⚡ {beat['beat_name']}:\n{beat['narration']}" for beat in episode.get("beats", [])])
-            + "\n\n🔔 Subscribe to Rick's Clips for daily engineering paradoxes, history mysteries, and science facts!\n\n"
-            "#Shorts #Engineering #Science #History #Curiosity #RicksClips #FunFacts #Education"
-        )
+        if "description" in episode and episode.get("description"):
+            description = episode["description"]
+        elif "beats" in episode:
+            description = (
+                f"{episode.get('title')}!\n\n"
+                + "\n\n".join([f"{beat['beat_name']}:\n{beat['narration']}" for beat in episode.get("beats", [])])
+                + "\n\n#Shorts #Curiosity #Education"
+            )
+        else:
+            hashtags_str = " ".join(episode.get("hashtags", ["#Shorts", "#Parable", "#Mindset", "#LifeLessons"]))
+            description = (
+                f"{episode.get('title')}\n\n"
+                f"Lesson: {episode.get('lesson', '')}\n\n"
+                f"{hashtags_str}"
+            )
+
+        raw_tags = episode.get("tags") or [h.lstrip("#").lower() for h in episode.get("hashtags", ["parable", "mindset", "moneylessons", "shorts", "wisdom"])]
 
         body = {
             "snippet": {
                 "title": title[:100],
                 "description": description[:5000],
-                "tags": episode.get("tags", ["engineering", "science", "curiosity", "shorts", "ricksclips"]),
+                "tags": raw_tags,
                 "categoryId": "27",  # Education
                 "defaultLanguage": "en",
                 "defaultAudioLanguage": "en"
