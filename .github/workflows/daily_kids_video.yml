@@ -2,9 +2,8 @@ name: Daily Kids Video Automation
 
 on:
   schedule:
-    # Runs daily at 10:00 AM UTC (adjust to your preferred time)
+    # Runs daily at 10:00 AM UTC
     - cron: '0 10 * * *'
-  # Allows triggering manually anytime from the Actions tab
   workflow_dispatch:
     inputs:
       privacy:
@@ -16,6 +15,9 @@ on:
           - public
           - unlisted
           - private
+
+permissions:
+  contents: write
 
 jobs:
   generate-and-upload:
@@ -42,7 +44,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Video Generation & YouTube Upload
+      - name: Run 2.5D Animated Parable Generation & Upload
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -52,3 +54,11 @@ jobs:
           YT_PRIVACY: ${{ github.event.inputs.privacy || 'public' }}
         run: |
           python pipeline.py
+
+      - name: Persist Used Stories History
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add used_stories.json
+          git diff --staged --quiet || (git commit -m "chore: record published parable in used_stories.json" && git push)
