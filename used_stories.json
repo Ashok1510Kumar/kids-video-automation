@@ -1,8 +1,9 @@
 {
   "used_titles": [
-    "The Farmer's Choice"
+    "The Farmer's Choice",
+    "The Two Farmers and the Seeds"
   ],
-  "last_theme_index": 0,
+  "last_theme_index": 1,
   "history": [
     {
       "date_utc": "2026-12-08 16:47:17 UTC",
@@ -10,6 +11,13 @@
       "theme": "money",
       "lesson": "True wealth is not what you keep, but what you invest for the future.",
       "youtube_url": "https://youtu.be/2Sm_ADZu88k"
+    },
+    {
+      "date_utc": "2026-12-08 21:43:46 UTC",
+      "title": "The Two Farmers and the Seeds",
+      "theme": "discipline",
+      "lesson": "Small daily discipline beats occasional bursts of effort.",
+      "youtube_url": "https://youtu.be/fCL34u35DgQ"
     }
   ]
 }
