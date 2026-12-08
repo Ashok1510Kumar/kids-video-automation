@@ -1,68 +1,84 @@
 #!/usr/bin/env python3
 """
-RICKS CLIPS MULTI-AGENT STUDIO PIPELINE
-Orchestrates four specialized autonomous agents to write, produce, film, and publish
-viral 45-second micro-documentary shorts modeled after @RicksClips3000:
-
-1. AGENT 1: Screenwriter Agent (Google Flow / Gemini 2.0 Flash)
-2. AGENT 2: Audio Engineer Agent (175 WPM Voiceover + Lo-Fi Groove + Foley SFX)
-3. AGENT 3: Cinematographer Agent (30 FPS Character Staging + Zero-Box Floating Subtitles)
-4. AGENT 4: Publishing Agent (YouTube Shorts Automated Upload)
+DAILY 2.5D ANIMATED PARABLE PIPELINE (1080x1920, 60-75s)
+Orchestrates:
+1. ParableStoryEngine: Unique non-repeating 60-75s parable script (Hook/Setup/Twist/Resolution/Ending)
+2. ParableAudioEngine: Calm deep male voice + exact word-by-word timestamps + soft music/SFX
+3. ParableVideoDirector: 2.5D animated golden-hour characters, props, camera motion & bold captions
+4. PublishingAgent: Automated YouTube Shorts upload + used_stories.json persistence
 """
 
+import argparse
+import os
 import sys
 from datetime import datetime
-from agents import (
-    ScreenwriterAgent,
-    AudioEngineerAgent,
-    CinematographerAgent,
-    PublishingAgent
-)
+import imageio_ffmpeg
 
-def run_multi_agent_pipeline():
-    print("=" * 65)
-    print("🎬 RICK'S CLIPS MULTI-AGENT STUDIO INITIATED")
-    print(f"⏰ Timestamp: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    print("=" * 65)
+from parable_story_engine import ParableStoryEngine, save_used_story
+from parable_audio_engine import produce_parable_audio
+from parable_animator import ParableVideoDirector
 
-    # -------------------------------------------------------------
-    # 1. SCREENWRITER AGENT (Google Flow / Gemini 2.0 Flash)
-    # -------------------------------------------------------------
-    screenwriter = ScreenwriterAgent()
-    episode = screenwriter.write_script()
-    print(f"📄 Story Selected: '{episode.get('title')}'")
-    print(f"🎯 Opening Hook: '{episode.get('hook_line')}'\n")
 
-    voice_path = "ricks_narration.mp3"
-    soundtrack_path = "ricks_soundtrack.wav"
-    video_output_path = "ricks_clips_output.mp4"
+def run_parable_pipeline(dry_run: bool = False, output_mp4: str = "parable_short_output.mp4"):
+    print("=" * 68)
+    print("2.5D ANIMATED PARABLE STUDIO INITIATED")
+    print(f"Timestamp: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print("=" * 68)
 
-    # -------------------------------------------------------------
-    # 2. AUDIO ENGINEER AGENT (175 WPM Narration + Lo-Fi Groove + SFX)
-    # -------------------------------------------------------------
-    audio_engineer = AudioEngineerAgent()
-    duration = audio_engineer.produce_soundtrack(episode, voice_path, soundtrack_path)
-    print(f"🎵 Audio Mastered: {duration:.1f} seconds total runtime\n")
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
 
-    # -------------------------------------------------------------
-    # 3. CINEMATOGRAPHER AGENT (30 FPS, Pure Floating Subtitles - No Boxes)
-    # -------------------------------------------------------------
-    cinematographer = CinematographerAgent(fps=30)
-    cinematographer.film_and_render(episode, soundtrack_path, video_output_path, duration)
-    print(f"🎥 Video Filmed & Encoded: {video_output_path}\n")
+    # 1. Story Generation (non-repeating)
+    writer = ParableStoryEngine()
+    episode = writer.generate_daily_parable(mark_used=False)
+    print(f"Title: {episode['title']} | Theme: {episode.get('theme')} | Scenes: {len(episode['scenes'])}")
+    print(f"Lesson: {episode.get('lesson')}")
 
-    # -------------------------------------------------------------
-    # 4. PUBLISHING AGENT (YouTube Data API v3 Automation)
-    # -------------------------------------------------------------
+    # 2. Calm Deep Male Narration + Word Timings + Soft Music/SFX
+    total_dur, word_timings = produce_parable_audio(
+        episode=episode,
+        ffmpeg_exe=ffmpeg_exe,
+        voice_mp3="parable_voice.mp3",
+        music_wav="parable_music.wav",
+        chime_wav="parable_chime.wav",
+        mixed_m4a="parable_master.m4a",
+    )
+
+    # 3. 2.5D Visual Animation & Word-by-Word Bold White Captions (1080x1920)
+    director = ParableVideoDirector(width=1080, height=1920, fps=30)
+    director.render_video(
+        episode=episode,
+        word_timings=word_timings,
+        audio_path="parable_master.m4a",
+        output_mp4=output_mp4,
+        total_duration=total_dur,
+        ffmpeg_exe=ffmpeg_exe,
+    )
+
+    # 4. Publish to YouTube (unless dry-run)
+    if dry_run:
+        print(f"DRY RUN COMPLETE: Video saved locally at {output_mp4} ({os.path.getsize(output_mp4):,} bytes)")
+        return {"status": "dry_run", "video_path": output_mp4, "episode": episode}
+
+    from agents.publishing_agent import PublishingAgent
     publisher = PublishingAgent()
-    pub_result = publisher.publish(video_output_path, episode)
-    print(f"🚀 Publishing Status: {pub_result.get('status')}")
-    if pub_result.get("video_url"):
-        print(f"🔗 YouTube Live URL: {pub_result.get('video_url')}")
+    pub_result = publisher.publish(output_mp4, episode)
+    print(f"Publishing Status: {pub_result.get('status')}")
 
-    print("=" * 65)
-    print("✅ RICK'S CLIPS MULTI-AGENT EPISODE COMPLETE")
-    print("=" * 65)
+    if pub_result.get("status") == "success":
+        save_used_story(
+            title=episode["title"],
+            theme=episode.get("theme", "mindset"),
+            lesson=episode.get("lesson", ""),
+            youtube_url=pub_result.get("video_url", ""),
+        )
+        print(f"YouTube Live URL: {pub_result.get('video_url')}")
+
+    return pub_result
+
 
 if __name__ == "__main__":
-    run_multi_agent_pipeline()
+    parser = argparse.ArgumentParser(description="Daily 2.5D Animated Parable Pipeline")
+    parser.add_argument("--dry-run", action="store_true", help="Render locally without uploading to YouTube")
+    parser.add_argument("--output", default="parable_short_output.mp4", help="Output MP4 path")
+    args = parser.parse_args()
+    run_parable_pipeline(dry_run=args.dry_run, output_mp4=args.output)
