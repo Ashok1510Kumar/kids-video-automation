@@ -2,9 +2,10 @@
   "used_titles": [
     "The Farmer's Choice",
     "The Two Farmers and the Seeds",
-    "The Two Fishermen"
+    "The Two Fishermen",
+    "The Bucket With a Hole"
   ],
-  "last_theme_index": 2,
+  "last_theme_index": 0,
   "history": [
     {
       "date_utc": "2026-12-08 16:47:17 UTC",
@@ -26,6 +27,13 @@
       "theme": "luck vs effort",
       "lesson": "Teaching true capability creates lasting value, while just giving fish creates endless dependence.",
       "youtube_url": "https://youtu.be/9yWVKQAFSPE"
+    },
+    {
+      "date_utc": "2026-12-11 03:02:09 UTC",
+      "title": "The Bucket With a Hole",
+      "theme": "money",
+      "lesson": "Earning more cannot fix a leak in your habits.",
+      "youtube_url": "https://youtu.be/p_o_s_rX7W4"
     }
   ]
 }
