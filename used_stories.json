@@ -3,9 +3,10 @@
     "The Farmer's Choice",
     "The Two Farmers and the Seeds",
     "The Two Fishermen",
-    "The Bucket With a Hole"
+    "The Bucket With a Hole",
+    "The Master of the Net"
   ],
-  "last_theme_index": 0,
+  "last_theme_index": 1,
   "history": [
     {
       "date_utc": "2026-12-08 16:47:17 UTC",
@@ -34,6 +35,13 @@
       "theme": "money",
       "lesson": "Earning more cannot fix a leak in your habits.",
       "youtube_url": "https://youtu.be/p_o_s_rX7W4"
+    },
+    {
+      "date_utc": "2026-12-12 03:02:22 UTC",
+      "title": "The Master of the Net",
+      "theme": "discipline",
+      "lesson": "True wealth is not selling the harvest, but teaching others how to grow it.",
+      "youtube_url": "https://youtu.be/20SQnrGSMrE"
     }
   ]
 }
